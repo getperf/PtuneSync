@@ -27,6 +27,9 @@ public partial class App : Application
             if (handledStartupActivation)
             {
                 AppLog.Info("[App] Startup protocol launch handled before UI");
+                // Safety net: a URI-started process without a window must not stay resident.
+                // A leftover headless instance owns the "main" key and swallows later GUI launches.
+                ActivationSessionManager.TryShutdownIfIdle();
                 return;
             }
         }
