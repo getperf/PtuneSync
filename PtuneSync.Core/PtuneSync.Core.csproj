@@ -25,6 +25,7 @@
     <Compile Include="..\PtuneSync\Protocol\RunStatusSnapshot.cs" Link="Protocol\RunStatusSnapshot.cs" />
     <Compile Include="..\PtuneSync\Protocol\RunStatusStalePolicy.cs" Link="Protocol\RunStatusStalePolicy.cs" />
     <Compile Include="..\PtuneSync\Infrastructure\RetryBackoff.cs" Link="Infrastructure\RetryBackoff.cs" />
+    <Compile Include="..\PtuneSync\Infrastructure\VaultHomePaths.cs" Link="Infrastructure\VaultHomePaths.cs" />
   </ItemGroup>
 
 </Project>

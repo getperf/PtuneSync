@@ -64,6 +64,7 @@
     <Compile Remove="Protocol\RunStatusSnapshot.cs" />
     <Compile Remove="Protocol\RunStatusStalePolicy.cs" />
     <Compile Remove="Infrastructure\RetryBackoff.cs" />
+    <Compile Remove="Infrastructure\VaultHomePaths.cs" />
   </ItemGroup>
 
   <ItemGroup>
