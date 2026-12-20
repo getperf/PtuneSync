@@ -22,6 +22,9 @@
     <Compile Include="..\PtuneSync\OAuth\OAuthToken.cs" Link="OAuth\OAuthToken.cs" />
     <Compile Include="..\PtuneSync\OAuth\TokenStorage.cs" Link="OAuth\TokenStorage.cs" />
     <Compile Include="..\PtuneSync\Services\TaskJsonDocumentReader.cs" Link="Services\TaskJsonDocumentReader.cs" />
+    <Compile Include="..\PtuneSync\Protocol\RunStatusSnapshot.cs" Link="Protocol\RunStatusSnapshot.cs" />
+    <Compile Include="..\PtuneSync\Protocol\RunStatusStalePolicy.cs" Link="Protocol\RunStatusStalePolicy.cs" />
+    <Compile Include="..\PtuneSync\Infrastructure\RetryBackoff.cs" Link="Infrastructure\RetryBackoff.cs" />
   </ItemGroup>
 
 </Project>
