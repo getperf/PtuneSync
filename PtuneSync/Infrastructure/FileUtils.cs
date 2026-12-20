@@ -8,32 +8,41 @@ namespace PtuneSync.Infrastructure
     public static class FileUtils
     {
         /// <summary>
-        /// File.Move に短時間リトライを行う。
-        /// UnauthorizedAccessException / IOException が発生した場合に一定間隔で再試行。
+        /// File.Move with exponential-backoff retries on IOException / UnauthorizedAccessException.
         /// </summary>
-        public static async Task MoveWithRetryAsync(string sourceFile, string destFile, bool overwrite = true, int maxRetry = 3, int delayMs = 100)
+        /// <remarks>
+        /// The destination (status.json etc.) is polled by other processes and briefly scanned by
+        /// indexers or antivirus. 6 attempts wait 100+200+400+800+1600 ms (about 3 s) in total,
+        /// where the old 3 x 100 ms window once ran out and left a stale "running" status.
+        /// </remarks>
+        public static async Task MoveWithRetryAsync(string sourceFile, string destFile, bool overwrite = true, int maxRetry = 6, int delayMs = 100)
         {
-            for (int i = 0; i < maxRetry; i++)
+            for (int attempt = 1; attempt <= maxRetry; attempt++)
             {
                 try
                 {
                     File.Move(sourceFile, destFile, overwrite);
                     return;
                 }
-                catch (IOException ex)
+                catch (IOException ex) when (attempt < maxRetry)
                 {
-                    AppLog.Debug("[FileUtils] Move retry {0}/{1}: {2}", i + 1, maxRetry, ex.Message);
-                    await Task.Delay(delayMs);
+                    var wait = RetryBackoff.DelayMs(attempt, delayMs);
+                    AppLog.Debug("[FileUtils] Move retry {0}/{1} wait={2}ms: {3}", attempt, maxRetry, wait, ex.Message);
+                    await Task.Delay(wait);
                 }
-                catch (UnauthorizedAccessException ex)
+                catch (UnauthorizedAccessException ex) when (attempt < maxRetry)
                 {
-                    AppLog.Debug("[FileUtils] Unauthorized retry {0}/{1}: {2}", i + 1, maxRetry, ex.Message);
-                    await Task.Delay(delayMs);
+                    var wait = RetryBackoff.DelayMs(attempt, delayMs);
+                    AppLog.Debug("[FileUtils] Unauthorized retry {0}/{1} wait={2}ms: {3}", attempt, maxRetry, wait, ex.Message);
+                    await Task.Delay(wait);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    throw new IOException($"MoveWithRetryAsync failed after {maxRetry} attempts: {sourceFile} -> {destFile}", ex);
                 }
             }
 
-            // すべて失敗した場合は例外を再送出
-            throw new IOException($"MoveWithRetryAsync failed after {maxRetry} retries: {sourceFile} -> {destFile}");
+            throw new IOException($"MoveWithRetryAsync failed after {maxRetry} attempts: {sourceFile} -> {destFile}");
         }
     }
 }
