@@ -130,6 +130,19 @@ Add-AppxPackage -Path .\PtuneSync_1.0.0.0_x64.msixbundle
 
 ---
 
+### 5-3. ストア提出用パッケージ（スクリプト）
+
+```
+.\PtuneSync\scripts\build-store.ps1
+```
+
+* 署名しない `.msix` を `AppPackages-store\PtuneSync_<version>_Test\` に作る（ストア側が署名する）
+* バージョンは `Package.appxmanifest` の値。最後の桁は 0。Partner Center は同じバージョンを2回受け付けないので、出し直すときは必ず上げる
+* 署名の有無・識別名・バージョン・サイズ（trimming が無効か）を確かめて、SHA256 を表示する
+* Release の `PublishTrimmed` は False のままにする。True だと System.Text.Json が動かず、すべての URI 要求が失敗する
+
+---
+
 ## 6. 証明書（Publisher）設定
 
 Publisher は manifest のこちら：

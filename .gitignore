@@ -18,6 +18,7 @@ x86/
 
 # UWP specific
 AppPackages/
+AppPackages-store/
 BundleArtifacts/
 Package.StoreAssociation.xml
 Package.appxmanifest.user
