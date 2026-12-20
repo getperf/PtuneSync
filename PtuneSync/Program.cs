@@ -12,6 +12,7 @@ namespace PtuneSync;
 public static class Program
 {
     private static AppActivationArguments? _startupActivation;
+    private static DispatcherQueue? _uiDispatcher;
 
     [STAThread]
     public static void Main(string[] args)
@@ -35,6 +36,7 @@ public static class Program
         Application.Start(initParams =>
         {
             var dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+            _uiDispatcher = dispatcherQueue;
             SynchronizationContext.SetSynchronizationContext(
                 new DispatcherQueueSynchronizationContext(dispatcherQueue));
             new App();
@@ -43,6 +45,13 @@ public static class Program
 
     private static async void OnActivated(object? sender, AppActivationArguments args)
     {
+        if (IsLaunchActivation(args))
+        {
+            var queued = _uiDispatcher?.TryEnqueue(AppLaunchController.ShowMainWindow) ?? false;
+            AppLog.Info("[Program] Redirected launch -> show UI queued={Queued}", queued);
+            return;
+        }
+
         var handledActivation = await AppLaunchController.HandleActivation(args);
         if (!handledActivation)
         {
@@ -50,6 +59,18 @@ public static class Program
         }
 
         AppLog.Info("[Program] Redirected activation handled={HandledActivation}", handledActivation);
+    }
+
+    private static bool IsLaunchActivation(AppActivationArguments args)
+    {
+        try
+        {
+            return args.Kind == ExtendedActivationKind.Launch;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     public static AppActivationArguments? ConsumeStartupActivation()

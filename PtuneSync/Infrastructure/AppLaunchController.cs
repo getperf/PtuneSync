@@ -72,7 +72,17 @@ public static class AppLaunchController
     public static void HandleLaunch(LaunchActivatedEventArgs args)
     {
         AppLog.Info("[Activation] Launch: GUI mode");
-        var window = new MainWindow();
+        ShowMainWindow();
+    }
+
+    /// <summary>
+    /// Shows the main window, reusing it when this instance already has one.
+    /// Also used when a GUI launch is redirected to a running (possibly headless) instance.
+    /// Must run on the UI thread.
+    /// </summary>
+    public static void ShowMainWindow()
+    {
+        var window = MainWindow.Current ?? new MainWindow();
         window.Activate();
     }
 

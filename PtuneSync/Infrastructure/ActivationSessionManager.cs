@@ -6,9 +6,11 @@ public static class SessionNames
 {
     public const string RunAuthLogin = "run-auth-login";
     public const string RunAuthStatus = "run-auth-status";
+    public const string RunDiff = "run-diff";
     public const string RunLaunch = "run-launch";
     public const string RunPing = "run-ping";
     public const string RunPull = "run-pull";
+    public const string RunPush = "run-push";
     public const string RunReview = "run-review";
 }
 
